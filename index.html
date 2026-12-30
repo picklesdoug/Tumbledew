@@ -315,6 +315,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .portrait .btools { right: auto; left: calc(12px + var(--sl, 0px)); bottom: calc(222px + var(--sb)); flex-direction: column; }
 .portrait .craft .tab { flex: 0 0 auto; min-width: 58px; } .portrait .craft .tabs { justify-content: flex-start; touch-action: pan-x; }
 
+/* version stamp */
+.version { color: var(--plum); font-size: 14px; font-weight: 700; text-align: center; padding: 8px 0 2px; } #title > .version { position: absolute; z-index: 3; right: calc(12px + var(--sr, 0px)); bottom: calc(6px + var(--sb, 0px)); padding: 2px 10px; border-radius: 11px; background: rgba(255, 246, 230, .85); pointer-events: none; }
+@media (orientation: portrait) { .title-side { padding-bottom: 22px; } #title > .version { right: 50%; transform: translateX(50%); bottom: calc(5px + var(--sb, 0px)); font-size: 13px; white-space: nowrap; } }
+
 </style>
 <script>
 // Stop every kind of accidental page zoom (iPad Safari double-tap, pinch, ctrl+wheel). Runs before anything else.
@@ -410,6 +414,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 <script>
 // Tumbledew - shared data. Loaded first (after three.min.js).
 window.TD = { L: {} };
+TD.VERSION = 'Version 9 · Dec 30, 2026, 12:22 AM'; // shown on the title screen and in Pause
 TD.on = (e, f) => { (TD.L[e] = TD.L[e] || []).push(f); };
 TD.emit = (e, ...a) => { (TD.L[e] || []).forEach(f => { try { f(...a); } catch (x) { console.error(e, x); } }); };
 // facing i -> [dx, dz]; a model built facing +z uses rotation.y = i * Math.PI / 2
@@ -5273,7 +5278,7 @@ let tune = -1; const tuneN = el('b', 'num', '1'), starts = [btn('Hear a starter 
         T('speak', 'Read to me', S.read ? 'On' : 'Off', S.read ? 'minty' : 'offf', () => { S.read = !S.read; if (A().setVoice) A().setVoice(S.read); say('I will read to you'); draw(); }),
         T(TD.calm ? 'moon' : 'grumble', TD.calm ? 'Calm' : 'Adventure', 'Swap', 'lil', () => { TD.calm = !TD.calm; TD.emit('mode'); say(TD.calm ? 'Calm. No Grumbles.' : 'Adventure! Grumbles come at night.'); draw(); }),
         T('home', 'Go home', null, 'pinky', () => { close(); ui.fade(() => TD.goHome && TD.goHome()); }), T('music', 'Hear the songs', null, '', () => openPause('music')), T('help', 'How to play', null, '', () => openPause('help')), T('door', 'Save and stop', null, 'cream', () => { if (TD.save) TD.save(); close(); ui.showTitle(); }));
-    }; const btnBig = (n, cl, g, fn) => T(g, n, null, cl, fn); draw(); c.body.append(ms, ss, box);
+    }; const btnBig = (n, cl, g, fn) => T(g, n, null, cl, fn); draw(); c.body.append(ms, ss, box); c.body.append(el('div', 'version', TD.VERSION || ''));
   }
   function howTo() {
     const touch = root.classList.contains('touch'), rows = [[[glyph(touch ? 'joy' : 'drag')], touch ? 'Slide to walk.' : 'Press W A S D to walk.'], [[glyph('drag')], 'Drag to look around.'], [[glyph('dig'), pic('cloudstone')], 'Dig: tap a block.'], [[glyph('build'), pic('planks')], 'Build: tap to put it down.'], [[glyph('hand'), pic('chest')], 'Tap a machine to use it.'], [[glyph('hand'), pic('diggy')], 'Hold it to pick it up.'], [[glyph('hand'), pic('belt')], 'Quick tap turns a belt.'], [[glyph('craft'), pic('bench')], 'Mix bits to make things.'], [[pic('berry'), pic('cookie')], 'Eat to get hearts back.'], [[glyph('moon'), pic('bed')], 'Sleep in a bed at night.']];
@@ -5291,7 +5296,7 @@ let tune = -1; const tuneN = el('b', 'num', '1'), starts = [btn('Hear a starter 
     const cs = COLORS.map((c, i) => { const b = el('button', 'swatch', svg(`<svg viewBox="0 0 48 48" stroke="${I}" stroke-width="3.500" stroke-linejoin="round"><circle cx="24" cy="23" r="19" fill="${c[1]}"/><circle cx="24" cy="24" r="12" fill="#ffe3cb" stroke-width="3"/><circle cx="20" cy="24" r="2" fill="${I}" stroke="none"/><circle cx="28" cy="24" r="2" fill="${I}" stroke="none"/><path d="M8 35Q24 47 40 35L38 43Q24 49 10 43Z" fill="${scarfOf(i)}" stroke-width="3"/></svg>`)); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', c[0] + ' Pip'); sw.append(tap(b, () => { pickC = i; mark(); })); return b; });
     const ms = [['Adventure', 'Grumbles at night', 'grumble', false], ['Calm', 'No Grumbles', 'moon', true]].map(m => { const t = el('span', '', m[0], el('small', '', m[1])), b = el('button', 'mode', glyph(m[2]), t); b.type = 'button'; b.setAttribute('role', 'radio'); md.append(tap(b, () => { calm = m[3]; mark(); say(m[0] + '. ' + m[1]); })); return b; });
     const mark = () => { cs.forEach((b, i) => b.setAttribute('aria-checked', i === pickC)); ms.forEach((b, i) => b.setAttribute('aria-checked', !!i === calm)); const st = document.documentElement.style; st.setProperty('--suit', COLORS[pickC][1]); st.setProperty('--scarf', scarfOf(pickC)); }; mark();
-    const go = el('div', 'go', btn('Play', 'coral play', () => begin(!has), 'play')); if (has) go.append(btn('New world', 'cream', askNew)); go.append(btn('Sound', 'round x minty snd', openSound, 'speak')); menu.replaceChildren(sw, md, go);
+    const go = el('div', 'go', btn('Play', 'coral play', () => begin(!has), 'play')); if (has) go.append(btn('New world', 'cream', askNew)); go.append(btn('Sound', 'round x minty snd', openSound, 'speak')); menu.replaceChildren(sw, md, go); let vt = title.querySelector('.version'); if (!vt) title.append(vt = el('div', 'version')); vt.textContent = TD.VERSION || '';
   }
   function askNew() {
     const d = el('div', 'scrim'); d.id = 'ask'; const off = () => d.remove(), sh = el('div', 'sheet mini', el('div', 'ask', pic('chest'), el('div', '', 'Make a new world? Your old world will go away.'), el('div', 'row', btn('Keep my world', 'teal', off, 'home'), btn('New world', 'coral', () => { off(); begin(true); })))); sh.setAttribute('role', 'alertdialog'); d.append(sh); title.append(d); say('Make a new world? Your old world will go away.');
